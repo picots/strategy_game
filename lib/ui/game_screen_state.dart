@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:strategy_game/core/unity_factory.dart';
 import 'package:strategy_game/core/player.dart';
+import 'package:strategy_game/core/unit_factory.dart';
+import 'package:strategy_game/core/unit_type.dart';
 import 'package:strategy_game/core/unit.dart';
 import 'package:strategy_game/ui/game_screen.dart';
 
@@ -321,15 +322,7 @@ class GameScreenState extends State<GameScreen> {
                 const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildLegendItem(
-                      '⚔️',
-                      'Guerrier',
-                      'ATK: 30, HP: 100, MOV: 2',
-                    ),
-                    _buildLegendItem('🏹', 'Archer', 'ATK: 25, HP: 70, RNG: 3'),
-                    _buildLegendItem('🛡️', 'Tank', 'ATK: 20, HP: 150, MOV: 1'),
-                  ],
+                  children: _buildLegendItems(),
                 ),
               ],
             ),
@@ -339,12 +332,19 @@ class GameScreenState extends State<GameScreen> {
     );
   }
 
-  Widget _buildLegendItem(String icon, String name, String stats) {
+  List<Widget> _buildLegendItems() {
+    List<Widget> items = [];
+    for(var type in UnitType.values) items.add(_buildLegendItem(type));
+    return items;
+  }
+
+  Widget _buildLegendItem(UnitType type) {
+    String stats = 'HP: ${type.maxHealth}, ATK: ${type.attack}, RNG: ${type.range}, MOV: ${type.movement}';
     return Column(
       children: [
-        Text(icon, style: const TextStyle(fontSize: 20)),
+        Text(type.icon, style: const TextStyle(fontSize: 20)),
         Text(
-          name,
+          type.name,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10),
         ),
         Text(
